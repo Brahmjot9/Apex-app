@@ -171,7 +171,14 @@ export function parseHevyCsv(csvText: string, fallbackUnit: WeightUnit = 'lbs'):
   const warnings: string[] = [];
   if (parsed.errors.length > 0) {
     const sampleErr = parsed.errors[0];
-    warnings.push(`CSV warning on row ${sampleErr.row ?? '?'}: ${sampleErr.message}`);
+    const errRow = typeof sampleErr.row === 'number' ? parsed.data[sampleErr.row] : undefined;
+    const where = errRow
+      ? ` ("${getField(errRow, ['title', 'Workout Name']) ?? '?'}" on ${getField(errRow, ['start_time', 'Date']) ?? '?'} — ${getField(errRow, ['exercise_title', 'Exercise Name']) ?? '?'})`
+      : '';
+    const extraCount = parsed.errors.length > 1 ? ` (+${parsed.errors.length - 1} more similar warning${parsed.errors.length === 2 ? '' : 's'})` : '';
+    warnings.push(
+      `CSV warning on record #${typeof sampleErr.row === 'number' ? sampleErr.row + 1 : '?'}${where}: ${sampleErr.message}${extraCount}.`
+    );
   }
 
   const headers = parsed.meta.fields ?? [];
