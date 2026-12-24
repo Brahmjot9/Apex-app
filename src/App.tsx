@@ -1,9 +1,12 @@
 import {
   BarChart3,
   ClipboardList,
+  Cloud,
+  CloudOff,
   Dumbbell,
   History,
   LayoutDashboard,
+  Loader2,
   Play,
   Settings,
   Upload,
@@ -29,7 +32,8 @@ const NAV_ITEMS: { id: AppTab; label: string; icon: React.FC<{ className?: strin
 ];
 
 function Shell() {
-  const { loaded, tab, setTab, activeWorkout, toasts, profile, updateProfile } = useApp();
+  const { loaded, tab, setTab, activeWorkout, toasts, profile, updateProfile, syncStatus, syncConfig } = useApp();
+  const isSynced = Boolean(syncConfig.token && syncConfig.gistId);
 
   if (!loaded) {
     return (
@@ -85,7 +89,37 @@ function Shell() {
           })}
         </nav>
 
-        <div className="border-t border-slate-800/80 p-4">
+        <div className="space-y-2 border-t border-slate-800/80 p-4">
+          <button
+            onClick={() => setTab('settings')}
+            className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-medium transition ${
+              syncStatus === 'error'
+                ? 'bg-rose-500/15 text-rose-300 ring-1 ring-rose-500/30'
+                : isSynced
+                ? 'bg-emerald-500/10 text-emerald-300 ring-1 ring-emerald-500/20 hover:bg-emerald-500/15'
+                : 'bg-slate-900/80 text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+            }`}
+          >
+            <span className="flex items-center gap-2 truncate">
+              {syncStatus === 'syncing' ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-blue-400" />
+              ) : isSynced ? (
+                <Cloud className="h-3.5 w-3.5" />
+              ) : (
+                <CloudOff className="h-3.5 w-3.5" />
+              )}
+              <span className="truncate">
+                {syncStatus === 'syncing'
+                  ? 'Syncing…'
+                  : syncStatus === 'error'
+                  ? 'Sync Error'
+                  : isSynced
+                  ? 'Cloud Synced'
+                  : 'Connect Sync'}
+              </span>
+            </span>
+          </button>
+
           <div className="flex items-center justify-between rounded-xl bg-slate-900/80 px-3 py-2">
             <span className="text-xs text-slate-400">Units</span>
             <div className="flex rounded-lg bg-slate-950 p-0.5">
