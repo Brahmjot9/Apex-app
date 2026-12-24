@@ -484,10 +484,11 @@ export function getExerciseHistory(workouts: Workout[], exerciseName: string): E
 
     if (allSets.length === 0) continue;
     const d = new Date(w.startTime);
+    const full = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     points.push({
       date: w.startTime,
-      label: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: '2-digit' }),
-      fullLabel: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+      label: full,
+      fullLabel: full,
       workoutId: w.id,
       workoutTitle: w.title,
       bestWeightLbs,
@@ -535,7 +536,7 @@ export function getWeeklyVolumeSeries(workouts: Workout[], weeks = 12): {
     d.setDate(d.getDate() - i * 7);
     const key = d.toISOString().slice(0, 10);
     buckets.set(key, {
-      week: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: '2-digit' }),
+      week: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
       fullLabel: `Week of ${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`,
       volumeLbs: 0,
       workouts: 0,
@@ -576,9 +577,10 @@ export function getScoreHistorySeries(workouts: Workout[], profile: UserProfile,
     const avg = scores.length > 0 ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
     if (avg > 0) {
       const endDate = new Date(end);
+      const full = endDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
       result.push({
-        label: endDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: '2-digit' }),
-        fullLabel: endDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+        label: full,
+        fullLabel: full,
         score: avg,
       });
     }
