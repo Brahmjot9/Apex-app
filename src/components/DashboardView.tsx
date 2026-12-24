@@ -185,16 +185,17 @@ export function DashboardView() {
             {scoreSeries.length > 1 ? (
               <div className="h-24 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={scoreSeries} margin={{ top: 4, right: 18, left: -24, bottom: 0 }}>
+                  <AreaChart data={scoreSeries} margin={{ top: 4, right: 24, left: -24, bottom: 0 }}>
                     <defs>
                       <linearGradient id="scoreGrad" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="5%" stopColor={overview.overallTier.color} stopOpacity={0.35} />
                         <stop offset="95%" stopColor={overview.overallTier.color} stopOpacity={0} />
                       </linearGradient>
                     </defs>
-                    <XAxis dataKey="label" tick={{ fill: '#64748b', fontSize: 10 }} axisLine={false} tickLine={false} />
+                    <XAxis dataKey="label" minTickGap={26} tick={{ fill: '#64748b', fontSize: 10 }} axisLine={false} tickLine={false} />
                     <YAxis domain={['dataMin - 20', 'dataMax + 20']} tick={{ fill: '#64748b', fontSize: 10 }} axisLine={false} tickLine={false} />
                     <Tooltip
+                      labelFormatter={(label, payload) => (payload?.[0]?.payload as { fullLabel?: string } | undefined)?.fullLabel ?? String(label)}
                       contentStyle={{
                         backgroundColor: '#0f172a',
                         border: '1px solid rgba(148,163,184,0.2)',
@@ -461,9 +462,9 @@ export function DashboardView() {
           {weeklySeries.length > 0 ? (
             <div className="h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={weeklySeries} margin={{ top: 8, right: 4, left: -12, bottom: 0 }}>
+                <BarChart data={weeklySeries} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.1)" vertical={false} />
-                  <XAxis dataKey="week" tick={{ fill: '#64748b', fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <XAxis dataKey="week" minTickGap={24} tick={{ fill: '#64748b', fontSize: 10 }} axisLine={false} tickLine={false} />
                   <YAxis
                     tick={{ fill: '#64748b', fontSize: 11 }}
                     axisLine={false}
@@ -471,6 +472,7 @@ export function DashboardView() {
                     tickFormatter={(v) => (v >= 1000 ? `${Math.round(v / 1000)}k` : String(v))}
                   />
                   <Tooltip
+                    labelFormatter={(label, payload) => (payload?.[0]?.payload as { fullLabel?: string } | undefined)?.fullLabel ?? String(label)}
                     formatter={(val: number) => [`${val.toLocaleString()} ${profile.weightUnit}`, 'Volume']}
                     contentStyle={{
                       backgroundColor: '#0f172a',

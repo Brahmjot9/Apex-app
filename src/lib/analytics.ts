@@ -441,6 +441,7 @@ export function calculateStrengthOverview(workouts: Workout[], profile: UserProf
 export interface ExerciseHistoryPoint {
   date: string;
   label: string;
+  fullLabel: string;
   workoutId: string;
   workoutTitle: string;
   bestWeightLbs: number;
@@ -485,7 +486,8 @@ export function getExerciseHistory(workouts: Workout[], exerciseName: string): E
     const d = new Date(w.startTime);
     points.push({
       date: w.startTime,
-      label: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+      label: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: '2-digit' }),
+      fullLabel: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
       workoutId: w.id,
       workoutTitle: w.title,
       bestWeightLbs,
@@ -516,6 +518,7 @@ export function getPreviousSetsForExercise(workouts: Workout[], exerciseName: st
 
 export function getWeeklyVolumeSeries(workouts: Workout[], weeks = 12): {
   week: string;
+  fullLabel: string;
   volumeLbs: number;
   workouts: number;
   sets: number;
@@ -526,13 +529,14 @@ export function getWeeklyVolumeSeries(workouts: Workout[], weeks = 12): {
   endWeek.setHours(0, 0, 0, 0);
   endWeek.setDate(endWeek.getDate() - endWeek.getDay());
 
-  const buckets = new Map<string, { week: string; volumeLbs: number; workouts: number; sets: number }>();
+  const buckets = new Map<string, { week: string; fullLabel: string; volumeLbs: number; workouts: number; sets: number }>();
   for (let i = weeks - 1; i >= 0; i--) {
     const d = new Date(endWeek);
     d.setDate(d.getDate() - i * 7);
     const key = d.toISOString().slice(0, 10);
     buckets.set(key, {
-      week: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+      week: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: '2-digit' }),
+      fullLabel: `Week of ${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`,
       volumeLbs: 0,
       workouts: 0,
       sets: 0,
@@ -556,12 +560,13 @@ export function getWeeklyVolumeSeries(workouts: Workout[], weeks = 12): {
 
 export function getScoreHistorySeries(workouts: Workout[], profile: UserProfile, pointsCount = 8): {
   label: string;
+  fullLabel: string;
   score: number;
 }[] {
   if (workouts.length === 0) return [];
   const latest = Math.max(...workouts.map((w) => new Date(w.startTime).getTime()));
   const dayMs = 24 * 60 * 60 * 1000;
-  const result: { label: string; score: number }[] = [];
+  const result: { label: string; fullLabel: string; score: number }[] = [];
 
   for (let i = pointsCount - 1; i >= 0; i--) {
     const end = latest - i * 14 * dayMs;
@@ -570,8 +575,10 @@ export function getScoreHistorySeries(workouts: Workout[], profile: UserProfile,
     const scores = Object.values(stats).map((s) => s.score).filter((v) => v > 0);
     const avg = scores.length > 0 ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
     if (avg > 0) {
+      const endDate = new Date(end);
       result.push({
-        label: new Date(end).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+        label: endDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: '2-digit' }),
+        fullLabel: endDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
         score: avg,
       });
     }

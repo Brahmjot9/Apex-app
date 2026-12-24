@@ -234,11 +234,12 @@ export function ExercisesView() {
                   {chartData.length > 0 ? (
                     <ResponsiveContainer width="100%" height="100%">
                       {metric === 'volume' ? (
-                        <BarChart data={chartData} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
+                        <BarChart data={chartData} margin={{ top: 8, right: 16, left: -12, bottom: 0 }}>
                           <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.1)" vertical={false} />
-                          <XAxis dataKey="label" tick={{ fill: '#64748b', fontSize: 11 }} axisLine={false} tickLine={false} />
+                          <XAxis dataKey="label" minTickGap={30} tick={{ fill: '#64748b', fontSize: 10 }} axisLine={false} tickLine={false} />
                           <YAxis tick={{ fill: '#64748b', fontSize: 11 }} axisLine={false} tickLine={false} />
                           <Tooltip
+                            labelFormatter={(label, payload) => (payload?.[0]?.payload as { fullLabel?: string } | undefined)?.fullLabel ?? String(label)}
                             formatter={(val: number) => [`${val.toLocaleString()} ${profile.weightUnit}`, 'Volume']}
                             contentStyle={{
                               backgroundColor: '#0f172a',
@@ -250,7 +251,7 @@ export function ExercisesView() {
                           <Bar dataKey="volume" fill="#8b5cf6" radius={[6, 6, 0, 0]} maxBarSize={36} />
                         </BarChart>
                       ) : (
-                        <AreaChart data={chartData} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
+                        <AreaChart data={chartData} margin={{ top: 8, right: 16, left: -12, bottom: 0 }}>
                           <defs>
                             <linearGradient id="exGrad" x1="0" y1="0" x2="0" y2="1">
                               <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.35} />
@@ -258,7 +259,7 @@ export function ExercisesView() {
                             </linearGradient>
                           </defs>
                           <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.1)" vertical={false} />
-                          <XAxis dataKey="label" tick={{ fill: '#64748b', fontSize: 11 }} axisLine={false} tickLine={false} />
+                          <XAxis dataKey="label" minTickGap={30} tick={{ fill: '#64748b', fontSize: 10 }} axisLine={false} tickLine={false} />
                           <YAxis
                             domain={['dataMin - 10', 'dataMax + 10']}
                             tick={{ fill: '#64748b', fontSize: 11 }}
@@ -266,6 +267,7 @@ export function ExercisesView() {
                             tickLine={false}
                           />
                           <Tooltip
+                            labelFormatter={(label, payload) => (payload?.[0]?.payload as { fullLabel?: string } | undefined)?.fullLabel ?? String(label)}
                             formatter={(val: number) => [
                               `${val} ${profile.weightUnit}`,
                               metric === 'e1rm' ? 'Est. 1RM' : 'Best Weight',
