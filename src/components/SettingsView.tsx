@@ -17,6 +17,7 @@ import { useApp } from '../context/AppContext';
 import { MUSCLE_GROUPS } from '../data/exercises';
 import { displayWeight, toCanonicalLbs } from '../lib/units';
 import { GITHUB_CREATE_TOKEN_URL, SyncPayload } from '../lib/githubSync';
+import { NumericInput } from './NumericInput';
 
 export function SettingsView() {
   const {
@@ -309,17 +310,18 @@ export function SettingsView() {
             <label className="text-xs font-medium text-slate-400">
               Bodyweight ({profile.weightUnit}) — used for Strength Score
             </label>
-            <input
-              type="number"
-              step="0.5"
+            <NumericInput
               value={bwDisplay}
-              onChange={(e) => {
-                const v = Number(e.target.value);
-                if (v > 50 && v < 700) {
+              min={profile.weightUnit === 'kg' ? 25 : 50}
+              max={profile.weightUnit === 'kg' ? 320 : 700}
+              allowEmpty={false}
+              onChange={(v) => {
+                if (v !== null) {
                   const canonical = toCanonicalLbs(v, profile.weightUnit);
                   if (canonical) updateProfile({ bodyweightLbs: canonical });
                 }
               }}
+              placeholder={profile.weightUnit === 'kg' ? '80' : '175'}
               className="mt-1.5 w-full rounded-xl border border-slate-700/70 bg-slate-900 px-3.5 py-2.5 text-sm font-mono text-white outline-none focus:border-blue-500"
             />
           </div>
@@ -343,25 +345,30 @@ export function SettingsView() {
 
           <div>
             <label className="text-xs font-medium text-slate-400">Weekly Workout Goal</label>
-            <input
-              type="number"
-              min="1"
-              max="14"
+            <NumericInput
               value={profile.weeklyWorkoutGoal}
-              onChange={(e) => updateProfile({ weeklyWorkoutGoal: Math.max(1, Math.min(14, Number(e.target.value) || 4)) })}
+              min={1}
+              max={14}
+              integer
+              allowEmpty={false}
+              onChange={(v) => {
+                if (v !== null) updateProfile({ weeklyWorkoutGoal: v });
+              }}
               className="mt-1.5 w-full rounded-xl border border-slate-700/70 bg-slate-900 px-3.5 py-2.5 text-sm font-mono text-white outline-none focus:border-blue-500"
             />
           </div>
 
           <div>
             <label className="text-xs font-medium text-slate-400">Default Rest Timer (seconds)</label>
-            <input
-              type="number"
-              step="15"
-              min="15"
-              max="300"
+            <NumericInput
               value={profile.defaultRestSeconds}
-              onChange={(e) => updateProfile({ defaultRestSeconds: Math.max(15, Math.min(300, Number(e.target.value) || 90)) })}
+              min={15}
+              max={300}
+              integer
+              allowEmpty={false}
+              onChange={(v) => {
+                if (v !== null) updateProfile({ defaultRestSeconds: v });
+              }}
               className="mt-1.5 w-full rounded-xl border border-slate-700/70 bg-slate-900 px-3.5 py-2.5 text-sm font-mono text-white outline-none focus:border-blue-500"
             />
           </div>
@@ -383,16 +390,18 @@ export function SettingsView() {
                 <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: mg.color }} />
                 <span className="text-xs font-semibold text-slate-200">{mg.label}</span>
               </div>
-              <input
-                type="number"
-                min="2"
-                max="40"
+              <NumericInput
                 value={profile.weeklySetTargets[mg.id]}
-                onChange={(e) => {
-                  const val = Math.max(2, Math.min(40, Number(e.target.value) || 10));
-                  updateProfile({
-                    weeklySetTargets: { ...profile.weeklySetTargets, [mg.id]: val },
-                  });
+                min={2}
+                max={40}
+                integer
+                allowEmpty={false}
+                onChange={(val) => {
+                  if (val !== null) {
+                    updateProfile({
+                      weeklySetTargets: { ...profile.weeklySetTargets, [mg.id]: val },
+                    });
+                  }
                 }}
                 className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-sm text-white outline-none focus:border-blue-500"
               />

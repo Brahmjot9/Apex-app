@@ -15,6 +15,7 @@ import { getAllUniqueExercises, getPreviousSetsForExercise, isWorkingSet, setVol
 import { displayWeight, formatClock, formatVolume, formatWeight, toCanonicalLbs, uid } from '../lib/units';
 import { SetType, WorkoutSet } from '../types';
 import { ExercisePickerModal } from './ExercisePickerModal';
+import { NumericInput } from './NumericInput';
 
 const SET_TYPE_ORDER: SetType[] = ['normal', 'warmup', 'dropset', 'failure'];
 
@@ -519,12 +520,10 @@ export function WorkoutLoggerView() {
                         </div>
 
                         <div className="col-span-2">
-                          <input
-                            type="number"
-                            step="any"
-                            value={dispW ?? ''}
-                            onChange={(e) => {
-                              const v = e.target.value === '' ? null : Number(e.target.value);
+                          <NumericInput
+                            value={dispW}
+                            min={0}
+                            onChange={(v) => {
                               updateSetField(ex.id, s.id, { weightLbs: toCanonicalLbs(v, profile.weightUnit) });
                             }}
                             placeholder="0"
@@ -533,11 +532,11 @@ export function WorkoutLoggerView() {
                         </div>
 
                         <div className="col-span-2">
-                          <input
-                            type="number"
-                            value={s.reps ?? ''}
-                            onChange={(e) => {
-                              const v = e.target.value === '' ? null : Math.max(0, Math.round(Number(e.target.value)));
+                          <NumericInput
+                            value={s.reps}
+                            min={0}
+                            integer
+                            onChange={(v) => {
                               updateSetField(ex.id, s.id, { reps: v });
                             }}
                             placeholder="0"
@@ -546,14 +545,11 @@ export function WorkoutLoggerView() {
                         </div>
 
                         <div className="col-span-2">
-                          <input
-                            type="number"
-                            step="0.5"
-                            min="1"
-                            max="10"
-                            value={s.rpe ?? ''}
-                            onChange={(e) => {
-                              const v = e.target.value === '' ? null : Math.min(10, Math.max(1, Number(e.target.value)));
+                          <NumericInput
+                            value={s.rpe}
+                            min={1}
+                            max={10}
+                            onChange={(v) => {
                               updateSetField(ex.id, s.id, { rpe: v });
                             }}
                             placeholder="—"

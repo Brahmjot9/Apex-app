@@ -6,6 +6,7 @@ import { getAllUniqueExercises } from '../lib/analytics';
 import { displayWeight, formatWeight, toCanonicalLbs, uid } from '../lib/units';
 import { Routine, RoutineExercise } from '../types';
 import { ExercisePickerModal } from './ExercisePickerModal';
+import { NumericInput } from './NumericInput';
 
 export function RoutinesView() {
   const { routines, workouts, profile, startRoutineWorkout, saveRoutine, deleteRoutine } = useApp();
@@ -178,12 +179,11 @@ export function RoutinesView() {
                             <option value="dropset">Dropset</option>
                             <option value="failure">Failure</option>
                           </select>
-                          <input
-                            type="number"
+                          <NumericInput
                             placeholder={profile.weightUnit}
-                            value={displayWeight(s.targetWeightLbs, profile.weightUnit) ?? ''}
-                            onChange={(e) => {
-                              const v = e.target.value === '' ? null : Number(e.target.value);
+                            value={displayWeight(s.targetWeightLbs, profile.weightUnit)}
+                            min={0}
+                            onChange={(v) => {
                               setEditing({
                                 ...editing,
                                 exercises: editing.exercises.map((it, i) =>
@@ -201,12 +201,12 @@ export function RoutinesView() {
                             className="w-20 rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-center text-xs text-white"
                           />
                           <span className="text-xs text-slate-500">×</span>
-                          <input
-                            type="number"
+                          <NumericInput
                             placeholder="reps"
-                            value={s.targetReps ?? ''}
-                            onChange={(e) => {
-                              const v = e.target.value === '' ? null : Math.round(Number(e.target.value));
+                            value={s.targetReps}
+                            min={0}
+                            integer
+                            onChange={(v) => {
                               setEditing({
                                 ...editing,
                                 exercises: editing.exercises.map((it, i) =>
